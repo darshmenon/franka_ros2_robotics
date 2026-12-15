@@ -12,6 +12,7 @@ def generate_launch_description():
         DeclareLaunchArgument("place_x", default_value="0.15"),
         DeclareLaunchArgument("place_y", default_value="0.30"),
         DeclareLaunchArgument("place_z", default_value="0.08"),
+        DeclareLaunchArgument("detect_color", default_value=""),
         Node(
             package="franka_bt_planner",
             executable="bt_planner_node.py",
@@ -27,6 +28,7 @@ def generate_launch_description():
                 "tick_rate_hz": 10.0,
                 "use_compliant_grasp": True,
                 "robot": "franka",
+                "detect_color": LaunchConfiguration("detect_color"),
             }],
         ),
     ])

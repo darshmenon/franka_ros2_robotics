@@ -41,6 +41,7 @@ class BTPlannerNode(Node):
         self.declare_parameter("place_z", 0.08)
         self.declare_parameter("tick_rate_hz", 10.0)
         self.declare_parameter("use_compliant_grasp", True)
+        self.declare_parameter("detect_color", "")  # e.g. "red": pick the cube the camera sees
         self.declare_parameter("robot", "ur")  # "franka" selects FrankaMotionExecutor
 
         self._pick_pose = {
@@ -58,6 +59,12 @@ class BTPlannerNode(Node):
 
         self._running = False
         self._stop_flag = False
+        self._detections = None
+        if self.get_parameter("detect_color").value:
+            from franka_interfaces.msg import DetectedObjectArray
+            self.create_subscription(
+                DetectedObjectArray, "/detected_objects",
+                lambda msg: setattr(self, "_detections", msg), 10)
 
         self._status_pub = self.create_publisher(String, "/bt/status", 10)
 
@@ -93,6 +100,24 @@ class BTPlannerNode(Node):
     def _publish_status(self, text: str):
         self._status_pub.publish(String(data=text))
 
+    def _pick_from_detection(self, color: str, timeout: float = 15.0) -> bool:
+        """Set the pick target from the camera's /detected_objects (depth-based pose in base_link)."""
+        end = time.monotonic() + timeout
+        while time.monotonic() < end and rclpy.ok():
+            msg = self._detections
+            for obj in (msg.objects if msg else []):
+                if obj.label == color:
+                    # Depth sees the top face, so grasp at the vertical centre of the object.
+                    self._pick_pose = {"id": obj.id, "x": obj.position.x, "y": obj.position.y,
+                                       "z": max(0.0, obj.position.z - obj.dimensions.z / 2.0)}
+                    self.get_logger().info(
+                        f"Detected {obj.id}: ({obj.position.x:.3f}, {obj.position.y:.3f}, "
+                        f"{obj.position.z:.3f}) size={obj.dimensions.x:.3f}x{obj.dimensions.z:.3f}")
+                    return True
+            time.sleep(0.2)
+        self.get_logger().error(f"No '{color}' object on /detected_objects within {timeout:.0f}s")
+        return False
+
     def _run_tree(self):
         self._running = True
         self._stop_flag = False
@@ -100,6 +125,12 @@ class BTPlannerNode(Node):
         if not self._executor_obj.wait_for_servers(timeout=15.0):
             self.get_logger().error("Motion servers unavailable — aborting BT run.")
             self._publish_status("BT ERROR: motion servers not ready")
+            self._running = False
+            return
+
+        color = self.get_parameter("detect_color").value
+        if color and not self._pick_from_detection(color):
+            self._publish_status(f"BT ERROR: no {color} object detected")
             self._running = False
             return
 
