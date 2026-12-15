@@ -1,0 +1,63 @@
+# Observation and action contract for a UR3 pick-and-place policy.
+#
+# This is the schema both training paths have to consume. The collector writes
+# HDF5 (collector_node.py). export_lerobot_dataset.py maps that file onto the
+# LeRobot names below. OpenVLA-OFT wants RLDS, not this HDF5, so do not point
+# a fine-tune at the raw episodes. pi0.5 / openpi can start from the LeRobot
+# export. No weights are downloaded by this file.
+#
+# One step is one control tick. The action is the next joint target, not a
+# Cartesian delta: it is the same vector as the state, shifted by one tick
+# in a behaviour-cloning set (the collector stores the commanded joints).
+
+hdf5:
+  timestamps: {dtype: float64, shape: [N]}
+  joint_positions: {dtype: float32, shape: [N, 7]}
+  gripper_positions: {dtype: float32, shape: [N, 1]}
+  rgb_images: {dtype: uint8, shape: [N, H, W, 3]}
+  depth_images: {dtype: float32, shape: [N, H, W], optional: true}
+  actions: {dtype: float32, shape: [N, 7]}
+
+observation:
+  images.rgb:
+    dtype: uint8
+    shape: [H, W, 3]
+    frame: camera_wrist_color_optical_frame
+    note: wrist RGB. The collector's image_height and image_width attributes set H and W.
+  state:
+    dtype: float32
+    shape: [8]
+    names:
+      - fr3_joint1
+      - fr3_joint2
+      - fr3_joint3
+      - fr3_joint4
+      - fr3_joint5
+      - fr3_joint6
+      - fr3_joint7
+      - fr3_finger_joint1
+    units: [rad, rad, rad, rad, rad, rad, rad, m]
+
+action:
+  dtype: float32
+  shape: [8]
+  names:
+    - fr3_joint1
+    - fr3_joint2
+    - fr3_joint3
+    - fr3_joint4
+    - fr3_joint5
+    - fr3_joint6
+    - fr3_joint7
+    - fr3_finger_joint1
+  units: [rad, rad, rad, rad, rad, rad, rad, m]
+  gripper: fr3_finger_joint1 is 0.04 m open and 0.0 closed (Franka Hand).
+
+lerobot:
+  observation.images.rgb: observation.images.rgb
+  observation.state: observation.state
+  action: action
+
+not_in_this_file:
+  - rlds_trajectory: required by OpenVLA-OFT, not written by the collector
+  - cartesian_delta: not the action; the policy outputs joint targets
