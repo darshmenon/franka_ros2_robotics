@@ -1,0 +1,13 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>franka_sim_bringup</name>
+  <version>0.1.0</version>
+  <description>Franka FR3 in RViz (mock hardware) with MoveIt and joint sliders</description>
+  <maintainer email="darshmenon02@gmail.com">Darsh Menon</maintainer>
+  <license>MIT</license>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>franka_fr3_moveit_config</exec_depend>
+  <exec_depend>franka_gazebo_bringup</exec_depend>
+  <exec_depend>rqt_joint_trajectory_controller</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
