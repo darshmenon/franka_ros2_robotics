@@ -2,6 +2,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -13,6 +14,8 @@ def generate_launch_description():
         DeclareLaunchArgument("place_y", default_value="0.30"),
         DeclareLaunchArgument("place_z", default_value="0.08"),
         DeclareLaunchArgument("detect_color", default_value=""),
+        DeclareLaunchArgument("tip_link", default_value="fr3_hand_tcp"),
+        DeclareLaunchArgument("tip_offset_z", default_value="0.0"),
         Node(
             package="franka_bt_planner",
             executable="bt_planner_node.py",
@@ -29,6 +32,8 @@ def generate_launch_description():
                 "use_compliant_grasp": True,
                 "robot": "franka",
                 "detect_color": LaunchConfiguration("detect_color"),
+                "tip_link": LaunchConfiguration("tip_link"),
+                "tip_offset_z": ParameterValue(LaunchConfiguration("tip_offset_z"), value_type=float),
             }],
         ),
     ])

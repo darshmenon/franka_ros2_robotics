@@ -43,6 +43,8 @@ class BTPlannerNode(Node):
         self.declare_parameter("use_compliant_grasp", True)
         self.declare_parameter("detect_color", "")  # e.g. "red": pick the cube the camera sees
         self.declare_parameter("robot", "ur")  # "franka" selects FrankaMotionExecutor
+        self.declare_parameter("tip_link", "fr3_hand_tcp")  # link IK targets
+        self.declare_parameter("tip_offset_z", 0.0)  # metres added to z when the tip is not the TCP (e.g. fr3_link8 without a hand)
 
         self._pick_pose = {
             "id": "target",

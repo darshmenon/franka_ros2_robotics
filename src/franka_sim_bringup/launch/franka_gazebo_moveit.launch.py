@@ -13,10 +13,9 @@ import xacro
 import yaml
 from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
-from launch.actions import (DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription,
-                            OpaqueFunction, RegisterEventHandler)
-from launch.conditions import UnlessCondition
-from launch.event_handlers import OnProcessExit, OnShutdown
+from launch.actions import (DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction,
+                            RegisterEventHandler)
+from launch.event_handlers import OnProcessExit
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -112,6 +111,4 @@ def generate_launch_description():
         DeclareLaunchArgument('headless', default_value='false', description='true = no RViz, no Gazebo GUI'),
         DeclareLaunchArgument('gz_extra', default_value='', description='extra gz sim args, e.g. -s for server only'),
         gz, OpaqueFunction(function=build),
-        RegisterEventHandler(OnShutdown(on_shutdown=[
-            ExecuteProcess(cmd=['pkill', '-SIGINT', '-f', 'gz sim'], name='gz_sim_graceful_shutdown')])),
     ])

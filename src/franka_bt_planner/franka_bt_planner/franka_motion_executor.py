@@ -39,6 +39,8 @@ class FrankaMotionExecutor:
         self._move = ActionClient(node, MoveGroup, "/move_action")
         self._gripper = ActionClient(node, GripperCommand, "/gripper_controller/gripper_cmd")
         self._ik = node.create_client(GetPositionIK, "/compute_ik")
+        self._tip = node.get_parameter("tip_link").value if node.has_parameter("tip_link") else TIP_LINK
+        self._tip_dz = node.get_parameter("tip_offset_z").value if node.has_parameter("tip_offset_z") else 0.0
 
     # -- helpers -----------------------------------------------------------
     @staticmethod
@@ -91,7 +93,7 @@ class FrankaMotionExecutor:
             return None
         req = GetPositionIK.Request()
         req.ik_request.group_name = ARM_GROUP
-        req.ik_request.ik_link_name = TIP_LINK
+        req.ik_request.ik_link_name = self._tip
         req.ik_request.pose_stamped = pose
         req.ik_request.avoid_collisions = True
         req.ik_request.timeout.sec = 1
@@ -108,7 +110,7 @@ class FrankaMotionExecutor:
     def _pose(self, x, y, z):
         p = PoseStamped()
         p.header.frame_id = BASE_FRAME
-        p.pose.position.x, p.pose.position.y, p.pose.position.z = float(x), float(y), float(z)
+        p.pose.position.x, p.pose.position.y, p.pose.position.z = float(x), float(y), float(z) + self._tip_dz
         (p.pose.orientation.x, p.pose.orientation.y,
          p.pose.orientation.z, p.pose.orientation.w) = DOWN
         return p

@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.8)
 project(franka_sim_bringup)
 find_package(ament_cmake REQUIRED)
-install(DIRECTORY launch rviz config DESTINATION share/${PROJECT_NAME})
+install(DIRECTORY launch rviz config worlds DESTINATION share/${PROJECT_NAME})
 install(PROGRAMS scripts/fake_gripper_action_server.py scripts/synthetic_rgbd_camera.py DESTINATION lib/${PROJECT_NAME})
 install(PROGRAMS scripts/sim_env.sh DESTINATION share/${PROJECT_NAME}/scripts)
 ament_package()
